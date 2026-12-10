@@ -7,11 +7,6 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class UserResource extends JsonResource
 {
-    /**
-     * Transform the resource into an array.
-     *
-     * @return array<string, mixed>
-     */
     public function toArray(Request $request): array
     {
         return [
@@ -19,6 +14,7 @@ class UserResource extends JsonResource
             'name' => $this->name,
             'email' => $this->email,
             'tier' => $this->tier,
+            'role' => $this->role,
             'progress' => $this->whenPivotLoaded('media_user', fn () => $this->pivot->progress),
             'collection' => MediaResource::collection($this->whenLoaded('media')),
             'created_at' => $this->created_at,

@@ -1,8 +1,8 @@
 {
   "info": {
     "_postman_id": "a7f2b4d0-91e4-4c6b-8a0f-1f3e5d7b9012",
-    "name": "FlipPlay REST API (Laravel 12)",
-    "description": "Koleksi pengujian Postman untuk FlipPlay REST API — lanjutan dari sistem PHP OOP Module_3.",
+    "name": "FlipPlay REST API (Modul 5 - JWT, RBAC & Unified Media Upload)",
+    "description": "Koleksi pengujian Postman lengkap untuk FlipPlay REST API Modul 5: JWT Auth, RBAC (user vs creator), Protected Routes, dan Creator Studio Media CRUD + Upload Thumbnail terpadu.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -10,62 +10,29 @@
       "key": "base_url",
       "value": "http://127.0.0.1:8000/api",
       "type": "string"
+    },
+    {
+      "key": "user_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "creator_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "media_id",
+      "value": "1",
+      "type": "string"
     }
   ],
   "item": [
     {
-      "name": "Happy Path",
+      "name": "1. Auth (JWT)",
       "item": [
         {
-          "name": "1. List All Media",
-          "request": {
-            "method": "GET",
-            "header": [
-              { "key": "Accept", "value": "application/json" }
-            ],
-            "url": {
-              "raw": "{{base_url}}/media",
-              "host": ["{{base_url}}"],
-              "path": ["media"]
-            }
-          }
-        },
-        {
-          "name": "2. Search Media by Title (Frieren)",
-          "request": {
-            "method": "GET",
-            "header": [
-              { "key": "Accept", "value": "application/json" }
-            ],
-            "url": {
-              "raw": "{{base_url}}/media?title=Frieren",
-              "host": ["{{base_url}}"],
-              "path": ["media"],
-              "query": [
-                { "key": "title", "value": "Frieren" }
-              ]
-            }
-          }
-        },
-        {
-          "name": "3. Filter Media by Type (anime)",
-          "request": {
-            "method": "GET",
-            "header": [
-              { "key": "Accept", "value": "application/json" }
-            ],
-            "url": {
-              "raw": "{{base_url}}/media?type=anime",
-              "host": ["{{base_url}}"],
-              "path": ["media"],
-              "query": [
-                { "key": "type", "value": "anime" }
-              ]
-            }
-          }
-        },
-        {
-          "name": "4. Create New Media (Anime)",
+          "name": "1.1 Register User Baru (Default Role = user)",
           "request": {
             "method": "POST",
             "header": [
@@ -74,8 +41,129 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"code\": \"ANM-004\",\n  \"title\": \"Jujutsu Kaisen: Shibuya Incident\",\n  \"type\": \"anime\",\n  \"genre\": \"Aksi, Supranatural, Shonen\",\n  \"rating\": 8.75,\n  \"synopsis\": \"Insiden besar di Shibuya yang melibatkan penyegelan Satoru Gojo.\",\n  \"is_available\": true,\n  \"total_episodes\": 23,\n  \"studio\": \"MAPPA\",\n  \"resolution\": \"1080p Full HD\",\n  \"has_sub_indo\": true\n}"
+              "raw": "{\n  \"name\": \"Budi Santoso\",\n  \"email\": \"budi@flipplay.com\",\n  \"password\": \"password123\"\n}"
             },
+            "url": {
+              "raw": "{{base_url}}/auth/register",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "register"]
+            }
+          }
+        },
+        {
+          "name": "1.2 Login User Biasa (Auto-save user_token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.token) { pm.collectionVariables.set('user_token', res.token); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"farrelmaulana.anshari@gmail.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "1.3 Login Creator (Seeder - Auto-save creator_token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.token) { pm.collectionVariables.set('creator_token', res.token); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"creator@flipplay.com\",\n  \"password\": \"creator123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "1.4 Get Profile Saya (GET /auth/me)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                { "key": "token", "value": "{{user_token}}", "type": "string" }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/me",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "me"]
+            }
+          }
+        },
+        {
+          "name": "1.5 Logout (Blacklist user_token)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                { "key": "token", "value": "{{user_token}}", "type": "string" }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/logout",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "logout"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Public Catalog",
+      "item": [
+        {
+          "name": "2.1 List All Media (Public)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
             "url": {
               "raw": "{{base_url}}/media",
               "host": ["{{base_url}}"],
@@ -84,21 +172,32 @@
           }
         },
         {
-          "name": "5. Show Media Detail + Collector Users",
+          "name": "2.2 Detail Media (Public)",
           "request": {
             "method": "GET",
             "header": [
               { "key": "Accept", "value": "application/json" }
             ],
             "url": {
-              "raw": "{{base_url}}/media/2",
+              "raw": "{{base_url}}/media/1",
               "host": ["{{base_url}}"],
-              "path": ["media", "2"]
+              "path": ["media", "1"]
             }
           }
-        },
+        }
+      ]
+    },
+    {
+      "name": "3. Protected User Collection (auth:api)",
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          { "key": "token", "value": "{{user_token}}", "type": "string" }
+        ]
+      },
+      "item": [
         {
-          "name": "6. Get User Collection",
+          "name": "3.1 Get User Collection",
           "request": {
             "method": "GET",
             "header": [
@@ -112,7 +211,7 @@
           }
         },
         {
-          "name": "7. Add Media to User Collection (Solo Leveling)",
+          "name": "3.2 Add Media to Collection",
           "request": {
             "method": "POST",
             "header": [
@@ -131,7 +230,7 @@
           }
         },
         {
-          "name": "8. Update Collection Progress",
+          "name": "3.3 Update Collection Progress",
           "request": {
             "method": "PATCH",
             "header": [
@@ -150,7 +249,7 @@
           }
         },
         {
-          "name": "9. Remove Media from User Collection",
+          "name": "3.4 Remove Media from Collection",
           "request": {
             "method": "DELETE",
             "header": [
@@ -162,9 +261,114 @@
               "path": ["users", "1", "collection", "3"]
             }
           }
+        }
+      ]
+    },
+    {
+      "name": "4. Creator Studio (role:creator + Media & File Upload)",
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          { "key": "token", "value": "{{creator_token}}", "type": "string" }
+        ]
+      },
+      "item": [
+        {
+          "name": "4.1 List Media in Creator Studio",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/creator-studio/media",
+              "host": ["{{base_url}}"],
+              "path": ["creator-studio", "media"]
+            }
+          }
         },
         {
-          "name": "10. Update Media (PATCH)",
+          "name": "4.2 Create Media (Anime) + Upload Thumbnail (form-data)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.data && res.data.id) { pm.collectionVariables.set('media_id', res.data.id); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "code", "value": "ANM-004", "type": "text" },
+                { "key": "title", "value": "Jujutsu Kaisen", "type": "text" },
+                { "key": "type", "value": "anime", "type": "text" },
+                { "key": "genre", "value": "Aksi, Supranatural", "type": "text" },
+                { "key": "rating", "value": "8.75", "type": "text" },
+                { "key": "synopsis", "value": "Yuji Itadori menelan jari kutukan Sukuna.", "type": "text" },
+                { "key": "is_available", "value": "true", "type": "text" },
+                { "key": "total_episodes", "value": "24", "type": "text" },
+                { "key": "studio", "value": "MAPPA", "type": "text" },
+                { "key": "resolution", "value": "1080p Full HD", "type": "text" },
+                { "key": "has_sub_indo", "value": "true", "type": "text" },
+                { "key": "thumbnail", "type": "file", "src": "" }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/creator-studio/media",
+              "host": ["{{base_url}}"],
+              "path": ["creator-studio", "media"]
+            }
+          }
+        },
+        {
+          "name": "4.3 Show Media Detail (Creator Studio)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/creator-studio/media/{{media_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["creator-studio", "media", "{{media_id}}"]
+            }
+          }
+        },
+        {
+          "name": "4.4 Update Media + Ganti Thumbnail (POST + _method=PATCH)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "_method", "value": "PATCH", "type": "text" },
+                { "key": "title", "value": "Jujutsu Kaisen: Shibuya Incident", "type": "text" },
+                { "key": "rating", "value": "9.10", "type": "text" },
+                { "key": "thumbnail", "type": "file", "src": "" }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/creator-studio/media/{{media_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["creator-studio", "media", "{{media_id}}"]
+            }
+          }
+        },
+        {
+          "name": "4.5 Update Media Text Only (PATCH JSON)",
           "request": {
             "method": "PATCH",
             "header": [
@@ -173,149 +377,137 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"rating\": 8.95,\n  \"resolution\": \"4K Ultra HD\"\n}"
+              "raw": "{\n  \"rating\": 9.25\n}"
             },
             "url": {
-              "raw": "{{base_url}}/media/6",
+              "raw": "{{base_url}}/creator-studio/media/{{media_id}}",
               "host": ["{{base_url}}"],
-              "path": ["media", "6"]
+              "path": ["creator-studio", "media", "{{media_id}}"]
             }
           }
         },
         {
-          "name": "11. Update Media (PUT)",
-          "request": {
-            "method": "PUT",
-            "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Content-Type", "value": "application/json" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"code\": \"ANM-004\",\n  \"title\": \"Jujutsu Kaisen: Shibuya Incident (Director Cut)\",\n  \"type\": \"anime\",\n  \"genre\": \"Aksi, Supranatural, Dark Fantasy\",\n  \"rating\": 9.00,\n  \"synopsis\": \"Versi lengkap arc Shibuya dengan adegan tambahan.\",\n  \"is_available\": true,\n  \"total_episodes\": 23,\n  \"studio\": \"MAPPA\",\n  \"resolution\": \"4K Ultra HD\",\n  \"has_sub_indo\": true\n}"
-            },
-            "url": {
-              "raw": "{{base_url}}/media/6",
-              "host": ["{{base_url}}"],
-              "path": ["media", "6"]
-            }
-          }
-        },
-        {
-          "name": "12. Delete Media",
+          "name": "4.6 Delete Media (Creator Studio)",
           "request": {
             "method": "DELETE",
             "header": [
               { "key": "Accept", "value": "application/json" }
             ],
             "url": {
-              "raw": "{{base_url}}/media/6",
+              "raw": "{{base_url}}/creator-studio/media/{{media_id}}",
               "host": ["{{base_url}}"],
-              "path": ["media", "6"]
+              "path": ["creator-studio", "media", "{{media_id}}"]
             }
           }
         }
       ]
     },
     {
-      "name": "Error Path",
+      "name": "5. Negative & Error Scenarios",
       "item": [
         {
-          "name": "1. Create Media with Empty Title (422)",
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Content-Type", "value": "application/json" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"code\": \"ANM-999\",\n  \"title\": \"\",\n  \"type\": \"anime\",\n  \"genre\": \"Aksi\",\n  \"rating\": 8.0,\n  \"synopsis\": \"Tes validasi judul kosong.\",\n  \"total_episodes\": 12,\n  \"studio\": \"MAPPA\"\n}"
-            },
-            "url": {
-              "raw": "{{base_url}}/media",
-              "host": ["{{base_url}}"],
-              "path": ["media"]
-            }
-          }
-        },
-        {
-          "name": "2. Create Media with Duplicate Title (422)",
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Content-Type", "value": "application/json" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"code\": \"ANM-998\",\n  \"title\": \"Solo Leveling: Arise\",\n  \"type\": \"anime\",\n  \"genre\": \"Aksi\",\n  \"rating\": 8.35,\n  \"synopsis\": \"Tes judul duplikat.\",\n  \"total_episodes\": 12,\n  \"studio\": \"A-1 Pictures\"\n}"
-            },
-            "url": {
-              "raw": "{{base_url}}/media",
-              "host": ["{{base_url}}"],
-              "path": ["media"]
-            }
-          }
-        },
-        {
-          "name": "3. Add Duplicate Media to User Collection (409)",
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Content-Type", "value": "application/json" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"media_id\": 2,\n  \"progress\": 15\n}"
-            },
-            "url": {
-              "raw": "{{base_url}}/users/1/collection",
-              "host": ["{{base_url}}"],
-              "path": ["users", "1", "collection"]
-            }
-          }
-        },
-        {
-          "name": "4. Delete Non-Attached Media from Collection (404)",
-          "request": {
-            "method": "DELETE",
-            "header": [
-              { "key": "Accept", "value": "application/json" }
-            ],
-            "url": {
-              "raw": "{{base_url}}/users/1/collection/5",
-              "host": ["{{base_url}}"],
-              "path": ["users", "1", "collection", "5"]
-            }
-          }
-        },
-        {
-          "name": "5. Get Non-Existent Media ID (404)",
+          "name": "5.1 Akses Protected Route Tanpa Token (401 Unauthorized)",
           "request": {
             "method": "GET",
             "header": [
               { "key": "Accept", "value": "application/json" }
             ],
             "url": {
-              "raw": "{{base_url}}/media/999",
+              "raw": "{{base_url}}/auth/me",
               "host": ["{{base_url}}"],
-              "path": ["media", "999"]
+              "path": ["auth", "me"]
             }
           }
         },
         {
-          "name": "6. Get Non-Existent User ID (404)",
+          "name": "5.2 Login Password Salah (401 Unauthorized)",
           "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"creator@flipplay.com\",\n  \"password\": \"passwordsalah\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "5.3 Role User Akses Creator Studio (403 Forbidden)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                { "key": "token", "value": "{{user_token}}", "type": "string" }
+              ]
+            },
             "method": "GET",
             "header": [
               { "key": "Accept", "value": "application/json" }
             ],
             "url": {
-              "raw": "{{base_url}}/users/999/collection",
+              "raw": "{{base_url}}/creator-studio/media",
               "host": ["{{base_url}}"],
-              "path": ["users", "999", "collection"]
+              "path": ["creator-studio", "media"]
+            }
+          }
+        },
+        {
+          "name": "5.4 Upload File Bukan Gambar / Invalid Mime (422)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                { "key": "token", "value": "{{creator_token}}", "type": "string" }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "code", "value": "ANM-999", "type": "text" },
+                { "key": "title", "value": "Tes File Salah", "type": "text" },
+                { "key": "type", "value": "anime", "type": "text" },
+                { "key": "genre", "value": "Aksi", "type": "text" },
+                { "key": "rating", "value": "8.0", "type": "text" },
+                { "key": "synopsis", "value": "Coba upload file non-gambar seperti .pdf atau .txt", "type": "text" },
+                { "key": "total_episodes", "value": "12", "type": "text" },
+                { "key": "studio", "value": "MAPPA", "type": "text" },
+                { "key": "thumbnail", "type": "file", "src": "" }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/creator-studio/media",
+              "host": ["{{base_url}}"],
+              "path": ["creator-studio", "media"]
+            }
+          }
+        },
+        {
+          "name": "5.5 Register Injeksi Role Creator (Tetap Jadi user)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Hacker Wannabe\",\n  \"email\": \"hacker@flipplay.com\",\n  \"password\": \"password123\",\n  \"role\": \"creator\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/register",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "register"]
             }
           }
         }

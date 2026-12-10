@@ -9,9 +9,6 @@ use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
-    /**
-     * Seed the application's database with initial FlipPlay data from Module_3.
-     */
     public function run(): void
     {
         $blackClover = Media::create([
@@ -96,5 +93,7 @@ class DatabaseSeeder extends Seeder
             $onePiece->id => ['progress' => 1050],
             $blackClover->id => ['progress' => 1],
         ]);
+
+        $this->call(CreatorSeeder::class);
     }
 }

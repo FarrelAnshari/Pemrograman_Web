@@ -13,9 +13,6 @@ use Illuminate\Http\JsonResponse;
 
 class UserCollectionController extends Controller
 {
-    /**
-     * Display the user's media collection with watch/read progress.
-     */
     public function index(User $user): UserResource
     {
         $user->load('media');
@@ -23,9 +20,6 @@ class UserCollectionController extends Controller
         return new UserResource($user);
     }
 
-    /**
-     * Attach a media item to the user's collection (reject duplicates with HTTP 409).
-     */
     public function store(AddToCollectionRequest $request, User $user): JsonResponse
     {
         $validated = $request->validated();
@@ -49,9 +43,6 @@ class UserCollectionController extends Controller
             ->setStatusCode(201);
     }
 
-    /**
-     * Update watch/read progress for a media item in the user's collection.
-     */
     public function update(UpdateProgressRequest $request, User $user, Media $media): JsonResponse|MediaResource
     {
         if (! $user->media()->where('media_id', $media->id)->exists()) {
@@ -70,9 +61,6 @@ class UserCollectionController extends Controller
             ->additional(['message' => 'Progres media berhasil diperbarui.']);
     }
 
-    /**
-     * Detach a media item from the user's collection.
-     */
     public function destroy(User $user, Media $media): JsonResponse
     {
         if (! $user->media()->where('media_id', $media->id)->exists()) {

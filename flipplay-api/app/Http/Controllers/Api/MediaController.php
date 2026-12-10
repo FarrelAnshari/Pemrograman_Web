@@ -10,12 +10,10 @@ use App\Models\Media;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Storage;
 
 class MediaController extends Controller
 {
-    /**
-     * Display a listing of media with optional title/search and type filters.
-     */
     public function index(Request $request): AnonymousResourceCollection
     {
         $query = Media::query();
@@ -33,12 +31,16 @@ class MediaController extends Controller
         return MediaResource::collection($query->orderBy('id')->get());
     }
 
-    /**
-     * Store a newly created media item.
-     */
     public function store(StoreMediaRequest $request): JsonResponse
     {
-        $media = Media::create($request->validated());
+        $data = $request->safe()->except(['thumbnail']);
+
+        if ($request->hasFile('thumbnail')) {
+            $data['file_path'] = $request->file('thumbnail')->store('media', 'public');
+        }
+
+        $media = Media::create($data);
+        $media->refresh();
 
         return (new MediaResource($media))
             ->additional(['message' => 'Media berhasil ditambahkan ke katalog FlipPlay.'])
@@ -46,9 +48,6 @@ class MediaController extends Controller
             ->setStatusCode(201);
     }
 
-    /**
-     * Display the specified media item along with collector users.
-     */
     public function show(Media $media): MediaResource
     {
         $media->load('users');
@@ -56,22 +55,30 @@ class MediaController extends Controller
         return new MediaResource($media);
     }
 
-    /**
-     * Update the specified media item.
-     */
     public function update(UpdateMediaRequest $request, Media $media): MediaResource
     {
-        $media->update($request->validated());
+        $data = $request->safe()->except(['thumbnail']);
+
+        if ($request->hasFile('thumbnail')) {
+            if ($media->file_path && Storage::disk('public')->exists($media->file_path)) {
+                Storage::disk('public')->delete($media->file_path);
+            }
+
+            $data['file_path'] = $request->file('thumbnail')->store('media', 'public');
+        }
+
+        $media->update($data);
 
         return (new MediaResource($media->fresh()))
             ->additional(['message' => 'Data media berhasil diperbarui.']);
     }
 
-    /**
-     * Remove the specified media item.
-     */
     public function destroy(Media $media): JsonResponse
     {
+        if ($media->file_path && Storage::disk('public')->exists($media->file_path)) {
+            Storage::disk('public')->delete($media->file_path);
+        }
+
         $title = $media->title;
         $media->delete();
 
