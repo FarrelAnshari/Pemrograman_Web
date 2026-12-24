@@ -25,6 +25,7 @@ class Media extends Model
         'author',
         'is_colored',
         'is_completed',
+        'file_path',
     ];
 
     protected function casts(): array
@@ -40,9 +41,6 @@ class Media extends Model
         ];
     }
 
-    /**
-     * Users who have added this media to their collection.
-     */
     public function users(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'media_user')

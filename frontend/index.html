@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FlipPlay — Stream &amp; Read Entertainment Hub</title>
+  <meta name="description" content="FlipPlay: katalog streaming anime dan baca manga terintegrasi dengan Laravel REST API & The Vibe Grid." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container navbar">
+      <a href="index.html#beranda" class="brand">
+        <span class="brand__mark" aria-hidden="true">&#9654;</span>
+        <span class="brand__text">
+          <span>Flip<span class="brand__accent">Play</span></span>
+          <span class="brand__sub">Stream &amp; Read</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Navigasi utama">
+        <a href="#beranda" class="nav-link nav-link--plain">Beranda</a>
+        <a href="#konten" id="catalog-menu" class="nav-link">Katalog</a>
+        <a href="vibe-grid.html" id="vibe-menu" class="nav-link">
+          <span class="live-dot" aria-hidden="true"></span>
+          Vibe Grid
+        </a>
+        <a href="creator-studio.html" id="creator-studio-menu" class="nav-link" hidden>Creator Studio</a>
+      </nav>
+
+      <div id="auth-actions" class="nav-actions"></div>
+    </div>
+  </header>
+
+  <main class="page-main page-main--flush">
+    <section id="beranda" class="showcase-hero" aria-label="Sorotan Utama FlipPlay">
+      <div class="container showcase-hero__grid">
+        <div class="showcase-hero__left">
+          <div class="release-pill">
+            <span class="live-dot live-dot--cyan" aria-hidden="true"></span>
+            <strong>FlipPlay Live</strong>
+            <span class="release-pill__sep" aria-hidden="true">•</span>
+            <span>Anime Streaming &amp; Digital Manga</span>
+          </div>
+
+          <h1 class="showcase-hero__title">
+            Nikmati Anime &amp; Manga <span class="text-accent">Terpadu</span> dalam Satu Platform.
+          </h1>
+
+          <p class="showcase-hero__subtitle">
+            Tonton anime resolusi tinggi, lanjutkan membaca manga, simpan koleksi favorit dengan progres tersinkronisasi, dan kelola media secara penuh lewat Creator Studio berbasis JWT.
+          </p>
+
+          <div class="showcase-hero__cta">
+            <a href="vibe-grid.html" class="btn btn--play">
+              &#9889; Buka The Vibe Grid
+            </a>
+            <a href="#konten" class="btn btn--secondary">
+              Jelajahi Katalog API
+            </a>
+          </div>
+
+          <div class="hero-stats" aria-label="Statistik katalog FlipPlay">
+            <div class="hero-stats__item">
+              <p id="hero-stat-total" class="hero-stats__value">—</p>
+              <p class="hero-stats__label">Media di Database</p>
+            </div>
+            <div class="hero-stats__item">
+              <p id="hero-stat-split" class="hero-stats__value">—</p>
+              <p class="hero-stats__label">Anime / Manga</p>
+            </div>
+            <div class="hero-stats__item">
+              <p id="hero-stat-rating" class="hero-stats__value hero-stats__value--amber">—</p>
+              <p class="hero-stats__label">Skor Tertinggi</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-hero__right">
+          <article class="browser-frame" aria-label="Sorotan katalog interaktif">
+            <div class="browser-frame__bar">
+              <div class="window-dots" aria-hidden="true">
+                <span class="window-dot window-dot--red"></span>
+                <span class="window-dot window-dot--amber"></span>
+                <span class="window-dot window-dot--green"></span>
+              </div>
+              <span class="browser-frame__url">flipplay.app/stream</span>
+              <div class="browser-frame__nav">
+                <button id="hero-prev" type="button" class="frame-nav-btn" aria-label="Sorotan sebelumnya" hidden>&#8249;</button>
+                <span id="hero-counter" class="frame-nav-counter" hidden>1/1</span>
+                <button id="hero-next" type="button" class="frame-nav-btn" aria-label="Sorotan berikutnya" hidden>&#8250;</button>
+              </div>
+            </div>
+
+            <figure class="browser-frame__media">
+              <img id="hero-showcase-img" src="" alt="Sorotan media FlipPlay" class="browser-frame__img" hidden>
+              <div id="hero-showcase-placeholder" class="browser-frame__placeholder">Memuat sorotan...</div>
+              <div class="browser-frame__scrim">
+                <div class="browser-frame__badges">
+                  <span id="hero-type" class="hero-badge hero-badge--play">Media</span>
+                  <span id="hero-code" class="hero-badge hero-badge--flip">FlipPlay</span>
+                  <span id="hero-score" class="hero-badge hero-badge--score">★ —</span>
+                </div>
+                <h2 id="hero-title" class="browser-frame__title">Memuat Katalog...</h2>
+                <p id="hero-meta" class="browser-frame__meta">Mengambil data dari Laravel REST API</p>
+              </div>
+            </figure>
+
+            <div class="browser-frame__footer">
+              <div>
+                <p class="browser-frame__sync-label">Terhubung ke Laravel API</p>
+                <p id="hero-synopsis-short" class="browser-frame__sync-title">Detail &amp; koleksi tersinkronisasi</p>
+              </div>
+              <div class="browser-frame__footer-btns">
+                <button type="button" id="hero-detail-btn" class="btn btn--secondary btn--sm" hidden>Detail</button>
+                <button type="button" id="hero-collect-btn" class="btn btn--primary btn--sm" hidden>+ Koleksi</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="pillar-section" aria-labelledby="format-heading">
+      <div class="container">
+        <header class="section-center-header">
+          <span class="section-pill">Koleksi Unggulan</span>
+          <h2 id="format-heading" class="section-heading">Jelajahi Berdasarkan Kategori Favorit</h2>
+          <p class="section-subtitle section-subtitle--center">
+            Pilih format hiburan favoritmu untuk menyaring katalog dari API atau membuka rekomendasi The Vibe Grid.
+          </p>
+        </header>
+
+        <div class="pillar-grid">
+          <article class="pillar-card pillar-card--indigo">
+            <div>
+              <div class="pillar-card__icon pillar-card__icon--indigo" aria-hidden="true">&#9654;</div>
+              <h3 class="pillar-card__title">Anime Streaming</h3>
+              <p class="pillar-card__desc">
+                Tonton serial anime aksi, fantasi, hingga sci-fi dengan resolusi tajam dan subtitle Indonesia resmi.
+              </p>
+              <div class="pillar-tags">
+                <span class="pillar-tag">Simulcast</span>
+                <span class="pillar-tag">Sub Indo</span>
+                <span class="pillar-tag">HD / 4K</span>
+              </div>
+            </div>
+            <button type="button" class="btn btn--secondary btn--full btn--sm" data-format-filter="anime" data-min-rating="">
+              Filter Katalog Anime
+            </button>
+          </article>
+
+          <article class="pillar-card pillar-card--amber">
+            <div>
+              <div class="pillar-card__icon pillar-card__icon--amber" aria-hidden="true">&#128214;</div>
+              <h3 class="pillar-card__title">Manga Digital</h3>
+              <p class="pillar-card__desc">
+                Lanjutkan baca chapter terbaru pasca nonton lengkap dengan penanda full color dan status tamat.
+              </p>
+              <div class="pillar-tags">
+                <span class="pillar-tag">Chapter Baru</span>
+                <span class="pillar-tag">Full Color</span>
+                <span class="pillar-tag">Tamat</span>
+              </div>
+            </div>
+            <button type="button" class="btn btn--secondary btn--full btn--sm" data-format-filter="manga" data-min-rating="">
+              Filter Katalog Manga
+            </button>
+          </article>
+
+          <article class="pillar-card pillar-card--emerald">
+            <div>
+              <div class="pillar-card__icon pillar-card__icon--emerald" aria-hidden="true">&#9889;</div>
+              <h3 class="pillar-card__title">The Vibe Grid</h3>
+              <p class="pillar-card__desc">
+                Bingung mau nonton apa? Temukan 24+ rekomendasi anime populer yang dikurasi sesuai mood kamu.
+              </p>
+              <div class="pillar-tags">
+                <span class="pillar-tag">Jikan API</span>
+                <span class="pillar-tag">Aura Filter</span>
+                <span class="pillar-tag">24 Judul</span>
+              </div>
+            </div>
+            <a href="vibe-grid.html" class="btn btn--play btn--full btn--sm">
+              Buka The Vibe Grid
+            </a>
+          </article>
+
+          <article class="pillar-card pillar-card--rose">
+            <div>
+              <div class="pillar-card__icon pillar-card__icon--rose" aria-hidden="true">&#128278;</div>
+              <h3 class="pillar-card__title">Koleksi &amp; Progres</h3>
+              <p class="pillar-card__desc">
+                Simpan anime atau manga pilihan ke koleksi pribadi dan pantau progres tontonan di akun JWT-mu.
+              </p>
+              <div class="pillar-tags">
+                <span class="pillar-tag">JWT Auth</span>
+                <span class="pillar-tag">Sync Akun</span>
+                <span class="pillar-tag">Progres</span>
+              </div>
+            </div>
+            <button type="button" id="format-collection-card" class="btn btn--secondary btn--full btn--sm">
+              <span id="format-collection-cta">Buka Koleksi Saya</span>
+            </button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="konten" class="catalog-section" aria-labelledby="catalog-title">
+      <div class="container">
+        <div class="catalog-header">
+          <div>
+            <h2 id="catalog-title" class="catalog-header__title">Katalog Media FlipPlay</h2>
+            <p class="catalog-header__subtitle">
+              Data langsung dari database MySQL melalui Laravel REST API — konten &amp; cover baru dari Creator Studio langsung tampil di sini.
+            </p>
+          </div>
+
+          <search>
+            <form id="filter-form" class="filter-bar" action="#" method="GET">
+              <div class="field filter-bar__search" style="margin-bottom: 0;">
+                <label for="search-input">Cari judul</label>
+                <input
+                  type="search"
+                  id="search-input"
+                  name="search"
+                  placeholder="Mis. Frieren, One Piece, Solo Leveling"
+                  autocomplete="off"
+                  spellcheck="false"
+                  enterkeyhint="search"
+                >
+              </div>
+
+              <div class="field filter-bar__type" style="margin-bottom: 0;">
+                <label for="type-filter">Tipe media</label>
+                <select id="type-filter" name="type">
+                  <option value="">Semua tipe</option>
+                  <option value="anime">Anime</option>
+                  <option value="manga">Manga</option>
+                </select>
+              </div>
+
+              <div class="filter-bar__actions">
+                <button type="submit" id="filter-submit-btn" class="btn btn--primary">Terapkan</button>
+                <button type="button" id="filter-reset-btn" class="btn btn--secondary">Reset</button>
+              </div>
+            </form>
+          </search>
+
+          <div class="quick-pills" role="group" aria-label="Filter cepat katalog">
+            <button type="button" class="quick-pill quick-pill--active" data-pill-type="" data-pill-rating="">Semua</button>
+            <button type="button" class="quick-pill" data-pill-type="anime" data-pill-rating="">Anime</button>
+            <button type="button" class="quick-pill" data-pill-type="manga" data-pill-rating="">Manga</button>
+            <button type="button" class="quick-pill" data-pill-type="" data-pill-rating="8.7">Top Rated 8.7+</button>
+          </div>
+        </div>
+
+        <div id="page-banner" class="banner" hidden></div>
+
+        <section id="session-strip" class="session-panel" hidden aria-label="Status sesi dan token JWT">
+          <div class="session-strip__top">
+            <div class="session-strip__info">
+              Login sebagai <strong id="session-user-name">-</strong> (role: <strong id="session-user-role">-</strong>).
+            </div>
+            <div class="session-strip__actions">
+              <button type="button" id="toggle-token-btn" class="btn btn--ghost btn--sm" aria-expanded="false" aria-controls="token-viewer-box">
+                Lihat Token JWT
+              </button>
+              <button type="button" id="verify-session-btn" class="btn btn--secondary btn--sm">
+                Verifikasi Sesi (/auth/me)
+              </button>
+              <button type="button" id="toggle-collection-btn" class="btn btn--secondary btn--sm" aria-expanded="false" aria-controls="collection-panel">
+                Koleksi Saya
+              </button>
+            </div>
+          </div>
+
+          <div id="token-viewer-box" class="token-box" hidden>
+            <div class="token-box__header">
+              <span class="token-box__label">Active Bearer Token (<code>localStorage.token</code>)</span>
+              <button type="button" id="copy-token-btn" class="btn btn--play btn--sm">Salin Token</button>
+            </div>
+            <code id="token-viewer-value" class="token-box__value"></code>
+            <p class="token-box__note">
+              Token ini otomatis dikirim di header <code>Authorization: Bearer &lt;token&gt;</code> oleh <code>apiFetch()</code> pada setiap request protected. Untuk keamanan XSS, seluruh teks dari API di-escape dengan <code>escapeHtml()</code>.
+            </p>
+          </div>
+        </section>
+
+        <section id="collection-panel" class="panel" hidden aria-labelledby="collection-title">
+          <div class="panel__header">
+            <h3 id="collection-title" class="panel__title">Koleksi Saya</h3>
+            <button type="button" id="refresh-collection-btn" class="btn btn--ghost btn--sm">Muat Ulang</button>
+          </div>
+          <div id="collection-status" class="status-box" hidden></div>
+          <ul id="collection-list" class="collection-list"></ul>
+        </section>
+
+        <div id="catalog-status" class="status-box" role="status" aria-live="polite" hidden></div>
+        <div id="media-grid" class="media-grid media-grid--4" aria-label="Daftar media FlipPlay"></div>
+        <nav id="pagination" class="pagination" aria-label="Navigasi halaman katalog"></nav>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="media-detail-dialog" class="detail-dialog" aria-labelledby="detail-title">
+    <div class="detail-dialog__cover">
+      <img id="detail-img" src="" alt="">
+    </div>
+    <div class="detail-dialog__body">
+      <div class="hero-carousel__badges">
+        <span id="detail-type" class="hero-badge hero-badge--play">Anime</span>
+        <span id="detail-code" class="hero-badge hero-badge--flip">-</span>
+        <span id="detail-score" class="hero-badge hero-badge--score">★ -</span>
+      </div>
+      <h2 id="detail-title" class="detail-dialog__title">-</h2>
+      <p id="detail-meta" class="detail-dialog__meta">-</p>
+      <p id="detail-synopsis" class="detail-dialog__synopsis">-</p>
+      <div class="detail-dialog__actions">
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+          <a id="detail-file-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn--ghost btn--sm" hidden>Buka File Asli</a>
+          <button type="button" id="detail-collect-btn" class="btn btn--play btn--sm" hidden>+ Tambah Koleksi</button>
+        </div>
+        <form method="dialog">
+          <button type="submit" class="btn btn--secondary btn--sm" autofocus>Tutup</button>
+        </form>
+      </div>
+    </div>
+  </dialog>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <span class="site-footer__brand">Flip<span class="brand__accent">Play</span></span>
+      <span>Satu tempat untuk streaming tontonan dan bacaan favoritmu — Demo Modul 6.</span>
+    </div>
+  </footer>
+
+  <script type="module" src="js/catalog.js"></script>
+</body>
+</html>

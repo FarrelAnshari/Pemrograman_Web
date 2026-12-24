@@ -10,12 +10,10 @@ use App\Models\Media;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Storage;
 
 class MediaController extends Controller
 {
-    /**
-     * Display a listing of media with optional title/search and type filters.
-     */
     public function index(Request $request): AnonymousResourceCollection
     {
         $query = Media::query();
@@ -30,15 +28,29 @@ class MediaController extends Controller
             $query->where('type', $type);
         }
 
-        return MediaResource::collection($query->orderBy('id')->get());
+        $minRating = $request->query('min_rating');
+        if (is_numeric($minRating)) {
+            $query->where('rating', '>=', (float) $minRating);
+        }
+
+        $perPage = (int) $request->query('per_page', 8);
+        $perPage = max(1, min($perPage, 50));
+
+        return MediaResource::collection(
+            $query->orderBy('id')->paginate($perPage)->withQueryString()
+        );
     }
 
-    /**
-     * Store a newly created media item.
-     */
     public function store(StoreMediaRequest $request): JsonResponse
     {
-        $media = Media::create($request->validated());
+        $data = $request->safe()->except(['thumbnail']);
+
+        if ($request->hasFile('thumbnail')) {
+            $data['file_path'] = $request->file('thumbnail')->store('media', 'public');
+        }
+
+        $media = Media::create($data);
+        $media->refresh();
 
         return (new MediaResource($media))
             ->additional(['message' => 'Media berhasil ditambahkan ke katalog FlipPlay.'])
@@ -46,9 +58,6 @@ class MediaController extends Controller
             ->setStatusCode(201);
     }
 
-    /**
-     * Display the specified media item along with collector users.
-     */
     public function show(Media $media): MediaResource
     {
         $media->load('users');
@@ -56,27 +65,45 @@ class MediaController extends Controller
         return new MediaResource($media);
     }
 
-    /**
-     * Update the specified media item.
-     */
     public function update(UpdateMediaRequest $request, Media $media): MediaResource
     {
-        $media->update($request->validated());
+        $data = $request->safe()->except(['thumbnail']);
+
+        if ($request->hasFile('thumbnail')) {
+            $this->deleteLocalFile($media->file_path);
+            $data['file_path'] = $request->file('thumbnail')->store('media', 'public');
+        }
+
+        $media->update($data);
 
         return (new MediaResource($media->fresh()))
             ->additional(['message' => 'Data media berhasil diperbarui.']);
     }
 
-    /**
-     * Remove the specified media item.
-     */
     public function destroy(Media $media): JsonResponse
     {
+        $this->deleteLocalFile($media->file_path);
+
         $title = $media->title;
         $media->delete();
 
         return response()->json([
             'message' => "Media '{$title}' berhasil dihapus dari katalog.",
         ]);
+    }
+
+    private function deleteLocalFile(?string $filePath): void
+    {
+        if (! $filePath) {
+            return;
+        }
+
+        if (str_starts_with($filePath, 'http://') || str_starts_with($filePath, 'https://')) {
+            return;
+        }
+
+        if (Storage::disk('public')->exists($filePath)) {
+            Storage::disk('public')->delete($filePath);
+        }
     }
 }

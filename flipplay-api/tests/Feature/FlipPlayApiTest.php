@@ -18,11 +18,27 @@ class FlipPlayApiTest extends TestCase
         $this->seed(DatabaseSeeder::class);
     }
 
+    private function loginAndGetToken(string $email, string $password): string
+    {
+        $response = $this->postJson('/api/auth/login', [
+            'email' => $email,
+            'password' => $password,
+        ])->assertOk();
+
+        return $response->json('token');
+    }
+
     public function test_can_list_search_and_filter_media(): void
     {
         $this->getJson('/api/media')
             ->assertOk()
-            ->assertJsonCount(5, 'data');
+            ->assertJsonCount(8, 'data')
+            ->assertJsonPath('meta.total', 12)
+            ->assertJsonPath('meta.last_page', 2);
+
+        $this->getJson('/api/media?per_page=20')
+            ->assertOk()
+            ->assertJsonCount(12, 'data');
 
         $this->getJson('/api/media?title=Frieren')
             ->assertOk()
@@ -36,11 +52,11 @@ class FlipPlayApiTest extends TestCase
 
         $this->getJson('/api/media?type=anime')
             ->assertOk()
-            ->assertJsonCount(3, 'data');
+            ->assertJsonCount(6, 'data');
 
         $this->getJson('/api/media?type=manga')
             ->assertOk()
-            ->assertJsonCount(2, 'data');
+            ->assertJsonCount(6, 'data');
     }
 
     public function test_can_show_media_detail_with_collector_users_and_pivot_progress(): void
@@ -57,7 +73,9 @@ class FlipPlayApiTest extends TestCase
 
     public function test_can_create_update_and_delete_media(): void
     {
-        $createResponse = $this->postJson('/api/media', [
+        $creatorToken = $this->loginAndGetToken('creator@flipplay.com', 'creator123');
+
+        $createResponse = $this->withToken($creatorToken)->postJson('/api/media', [
             'code' => 'ANM-004',
             'title' => 'Jujutsu Kaisen',
             'type' => 'anime',
@@ -77,13 +95,13 @@ class FlipPlayApiTest extends TestCase
 
         $mediaId = $createResponse->json('data.id');
 
-        $this->patchJson("/api/media/{$mediaId}", [
+        $this->withToken($creatorToken)->patchJson("/api/media/{$mediaId}", [
             'rating' => 9.10,
         ])
             ->assertOk()
             ->assertJsonPath('data.rating', 9.1);
 
-        $this->putJson("/api/media/{$mediaId}", [
+        $this->withToken($creatorToken)->putJson("/api/media/{$mediaId}", [
             'code' => 'ANM-004',
             'title' => 'Jujutsu Kaisen: Season 2',
             'type' => 'anime',
@@ -96,7 +114,7 @@ class FlipPlayApiTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.title', 'Jujutsu Kaisen: Season 2');
 
-        $this->deleteJson("/api/media/{$mediaId}")
+        $this->withToken($creatorToken)->deleteJson("/api/media/{$mediaId}")
             ->assertOk();
 
         $this->getJson("/api/media/{$mediaId}")
@@ -107,29 +125,30 @@ class FlipPlayApiTest extends TestCase
     {
         $user = User::where('email', 'farrelmaulana.anshari@gmail.com')->firstOrFail();
         $soloLeveling = Media::where('code', 'ANM-003')->firstOrFail();
+        $userToken = $this->loginAndGetToken('farrelmaulana.anshari@gmail.com', 'password123');
 
-        $this->getJson("/api/users/{$user->id}/collection")
+        $this->withToken($userToken)->getJson("/api/users/{$user->id}/collection")
             ->assertOk()
             ->assertJsonPath('data.tier', 'VIP Member FlipPlay')
             ->assertJsonCount(3, 'data.collection');
 
-        $this->postJson("/api/users/{$user->id}/collection", [
+        $this->withToken($userToken)->postJson("/api/users/{$user->id}/collection", [
             'media_id' => $soloLeveling->id,
             'progress' => 5,
         ])
             ->assertCreated()
             ->assertJsonCount(4, 'data.collection');
 
-        $this->patchJson("/api/users/{$user->id}/collection/{$soloLeveling->id}", [
+        $this->withToken($userToken)->patchJson("/api/users/{$user->id}/collection/{$soloLeveling->id}", [
             'progress' => 12,
         ])
             ->assertOk()
             ->assertJsonPath('data.progress', 12);
 
-        $this->deleteJson("/api/users/{$user->id}/collection/{$soloLeveling->id}")
+        $this->withToken($userToken)->deleteJson("/api/users/{$user->id}/collection/{$soloLeveling->id}")
             ->assertOk();
 
-        $this->getJson("/api/users/{$user->id}/collection")
+        $this->withToken($userToken)->getJson("/api/users/{$user->id}/collection")
             ->assertOk()
             ->assertJsonCount(3, 'data.collection');
     }
@@ -140,8 +159,9 @@ class FlipPlayApiTest extends TestCase
         $frieren = Media::where('code', 'ANM-002')->firstOrFail();
         $chainsawMan = Media::where('code', 'MNG-002')->firstOrFail();
 
-        // Empty title -> 422
-        $this->postJson('/api/media', [
+        $creatorToken = $this->loginAndGetToken('creator@flipplay.com', 'creator123');
+
+        $this->withToken($creatorToken)->postJson('/api/media', [
             'code' => 'ANM-999',
             'title' => '',
             'type' => 'anime',
@@ -153,8 +173,7 @@ class FlipPlayApiTest extends TestCase
         ])->assertStatus(422)
             ->assertJsonValidationErrors(['title']);
 
-        // Duplicate title -> 422
-        $this->postJson('/api/media', [
+        $this->withToken($creatorToken)->postJson('/api/media', [
             'code' => 'ANM-998',
             'title' => 'Solo Leveling: Arise',
             'type' => 'anime',
@@ -166,22 +185,20 @@ class FlipPlayApiTest extends TestCase
         ])->assertStatus(422)
             ->assertJsonValidationErrors(['title']);
 
-        // Duplicate media in user collection -> 409
-        $this->postJson("/api/users/{$user->id}/collection", [
+        $userToken = $this->loginAndGetToken('farrelmaulana.anshari@gmail.com', 'password123');
+
+        $this->withToken($userToken)->postJson("/api/users/{$user->id}/collection", [
             'media_id' => $frieren->id,
             'progress' => 15,
         ])->assertStatus(409);
 
-        // Delete non-attached media from collection -> 404
-        $this->deleteJson("/api/users/{$user->id}/collection/{$chainsawMan->id}")
+        $this->withToken($userToken)->deleteJson("/api/users/{$user->id}/collection/{$chainsawMan->id}")
             ->assertNotFound();
 
-        // Non-existent media ID -> 404
         $this->getJson('/api/media/99999')
             ->assertNotFound();
 
-        // Non-existent user ID -> 404
-        $this->getJson('/api/users/99999/collection')
+        $this->withToken($userToken)->getJson('/api/users/99999/collection')
             ->assertNotFound();
     }
 }

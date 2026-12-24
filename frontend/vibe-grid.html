@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Vibe Grid — FlipPlay</title>
+  <meta name="description" content="Temukan anime sesuai suasana hati di The Vibe Grid, FlipPlay." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container navbar">
+      <a href="index.html#beranda" class="brand">
+        <span class="brand__mark" aria-hidden="true">F</span>
+        <span>Flip<span class="brand__accent">Play</span></span>
+      </a>
+
+      <nav class="nav-links" aria-label="Navigasi utama">
+        <a href="index.html#beranda" class="nav-link">Beranda</a>
+        <a href="index.html#konten" id="catalog-menu" class="nav-link">Katalog</a>
+        <a href="vibe-grid.html" id="vibe-menu" class="nav-link">
+          <span class="live-dot" aria-hidden="true"></span>
+          Vibe Grid
+        </a>
+        <a href="creator-studio.html" id="creator-studio-menu" class="nav-link" hidden>Creator Studio</a>
+      </nav>
+
+      <div id="auth-actions" class="nav-actions"></div>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <div class="container">
+      <section class="vibe-header" aria-labelledby="vibe-title">
+        <div class="vibe-header__copy">
+          <span class="section-pill">Temukan Cerita Berikutnya</span>
+          <h1 id="vibe-title" class="catalog-header__title">The Vibe Grid</h1>
+          <p class="catalog-header__subtitle">
+            Anime pilihan dari Tenrai/Jikan API, dikurasi sesuai suasana hatimu.
+          </p>
+          <div style="margin-top: 1rem;">
+            <a href="index.html" class="btn btn--secondary btn--sm">Kembali ke Beranda</a>
+          </div>
+        </div>
+
+        <search class="vibe-search">
+          <label for="anime-search" class="visually-hidden">Cari judul anime</label>
+          <input
+            id="anime-search"
+            type="search"
+            placeholder="Cari judul anime..."
+            autocomplete="off"
+            spellcheck="false"
+            enterkeyhint="search"
+          >
+        </search>
+      </section>
+
+      <div class="quick-pills vibe-auras" role="group" aria-label="Filter berdasarkan Aura">
+        <button type="button" class="quick-pill quick-pill--active" data-aura="all" aria-pressed="true">✨ All vibes</button>
+        <button type="button" class="quick-pill" data-aura="energy" aria-pressed="false">⚡ High Energy</button>
+        <button type="button" class="quick-pill" data-aura="melancholy" aria-pressed="false">🌧️ Melancholy</button>
+        <button type="button" class="quick-pill" data-aura="binge" aria-pressed="false">🍿 Binge Mode</button>
+      </div>
+
+      <div class="vibe-status-row">
+        <p id="grid-status" class="vibe-status" role="status" aria-live="polite">Memuat rekomendasi anime...</p>
+        <button id="retry-load" type="button" class="btn btn--play btn--sm" hidden>Coba Lagi</button>
+      </div>
+
+      <div id="anime-grid" class="vibe-grid" aria-busy="true"></div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <span class="site-footer__brand">Flip<span class="brand__accent">Play</span></span>
+      <span>Nonton dan baca dalam satu aplikasi — The Vibe Grid.</span>
+    </div>
+  </footer>
+
+  <script type="module" src="js/vibe-grid.js"></script>
+</body>
+</html>

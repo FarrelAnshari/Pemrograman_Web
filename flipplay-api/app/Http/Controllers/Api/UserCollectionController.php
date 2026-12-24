@@ -13,21 +13,46 @@ use Illuminate\Http\JsonResponse;
 
 class UserCollectionController extends Controller
 {
-    /**
-     * Display the user's media collection with watch/read progress.
-     */
-    public function index(User $user): UserResource
+    private function authorizeCollectionAccess(User $targetUser, bool $allowCreatorRead = false): ?JsonResponse
     {
+        $actor = auth('api')->user();
+
+        if (! $actor) {
+            return response()->json([
+                'message' => 'Unauthenticated.',
+            ], 401);
+        }
+
+        if ((int) $actor->id === (int) $targetUser->id) {
+            return null;
+        }
+
+        if ($allowCreatorRead && $actor->role === 'creator') {
+            return null;
+        }
+
+        return response()->json([
+            'message' => 'Forbidden. Anda hanya dapat mengakses atau mengelola koleksi milik akun Anda sendiri.',
+        ], 403);
+    }
+
+    public function index(User $user): JsonResponse|UserResource
+    {
+        if ($denied = $this->authorizeCollectionAccess($user, true)) {
+            return $denied;
+        }
+
         $user->load('media');
 
         return new UserResource($user);
     }
 
-    /**
-     * Attach a media item to the user's collection (reject duplicates with HTTP 409).
-     */
     public function store(AddToCollectionRequest $request, User $user): JsonResponse
     {
+        if ($denied = $this->authorizeCollectionAccess($user, false)) {
+            return $denied;
+        }
+
         $validated = $request->validated();
         $mediaId = (int) $validated['media_id'];
 
@@ -49,11 +74,12 @@ class UserCollectionController extends Controller
             ->setStatusCode(201);
     }
 
-    /**
-     * Update watch/read progress for a media item in the user's collection.
-     */
     public function update(UpdateProgressRequest $request, User $user, Media $media): JsonResponse|MediaResource
     {
+        if ($denied = $this->authorizeCollectionAccess($user, false)) {
+            return $denied;
+        }
+
         if (! $user->media()->where('media_id', $media->id)->exists()) {
             return response()->json([
                 'message' => 'Media tidak ditemukan di koleksi pengguna.',
@@ -70,11 +96,12 @@ class UserCollectionController extends Controller
             ->additional(['message' => 'Progres media berhasil diperbarui.']);
     }
 
-    /**
-     * Detach a media item from the user's collection.
-     */
     public function destroy(User $user, Media $media): JsonResponse
     {
+        if ($denied = $this->authorizeCollectionAccess($user, false)) {
+            return $denied;
+        }
+
         if (! $user->media()->where('media_id', $media->id)->exists()) {
             return response()->json([
                 'message' => 'Media tidak ditemukan di koleksi pengguna.',
