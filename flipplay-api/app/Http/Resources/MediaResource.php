@@ -19,7 +19,11 @@ class MediaResource extends JsonResource
             'synopsis' => $this->synopsis,
             'is_available' => $this->is_available,
             'file_path' => $this->file_path,
-            'file_url' => $this->file_path ? asset('storage/' . $this->file_path) : null,
+            'file_url' => $this->file_path
+                ? (str_starts_with($this->file_path, 'http://') || str_starts_with($this->file_path, 'https://')
+                    ? $this->file_path
+                    : asset('storage/' . $this->file_path))
+                : null,
             $this->mergeWhen($this->type === 'anime', [
                 'total_episodes' => $this->total_episodes,
                 'studio' => $this->studio,

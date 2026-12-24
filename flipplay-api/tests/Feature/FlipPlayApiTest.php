@@ -32,7 +32,13 @@ class FlipPlayApiTest extends TestCase
     {
         $this->getJson('/api/media')
             ->assertOk()
-            ->assertJsonCount(5, 'data');
+            ->assertJsonCount(8, 'data')
+            ->assertJsonPath('meta.total', 12)
+            ->assertJsonPath('meta.last_page', 2);
+
+        $this->getJson('/api/media?per_page=20')
+            ->assertOk()
+            ->assertJsonCount(12, 'data');
 
         $this->getJson('/api/media?title=Frieren')
             ->assertOk()
@@ -46,11 +52,11 @@ class FlipPlayApiTest extends TestCase
 
         $this->getJson('/api/media?type=anime')
             ->assertOk()
-            ->assertJsonCount(3, 'data');
+            ->assertJsonCount(6, 'data');
 
         $this->getJson('/api/media?type=manga')
             ->assertOk()
-            ->assertJsonCount(2, 'data');
+            ->assertJsonCount(6, 'data');
     }
 
     public function test_can_show_media_detail_with_collector_users_and_pivot_progress(): void
@@ -154,7 +160,6 @@ class FlipPlayApiTest extends TestCase
         $chainsawMan = Media::where('code', 'MNG-002')->firstOrFail();
 
         $creatorToken = $this->loginAndGetToken('creator@flipplay.com', 'creator123');
-        $userToken = $this->loginAndGetToken('farrelmaulana.anshari@gmail.com', 'password123');
 
         $this->withToken($creatorToken)->postJson('/api/media', [
             'code' => 'ANM-999',
@@ -179,6 +184,8 @@ class FlipPlayApiTest extends TestCase
             'studio' => 'A-1 Pictures',
         ])->assertStatus(422)
             ->assertJsonValidationErrors(['title']);
+
+        $userToken = $this->loginAndGetToken('farrelmaulana.anshari@gmail.com', 'password123');
 
         $this->withToken($userToken)->postJson("/api/users/{$user->id}/collection", [
             'media_id' => $frieren->id,

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daftar — FlipPlay</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container navbar">
+      <a href="index.html" class="brand">
+        <span class="brand__mark" aria-hidden="true">F</span>
+        <span>Flip<span class="brand__accent">Play</span></span>
+      </a>
+
+      <nav class="nav-links" aria-label="Navigasi utama">
+        <a href="index.html#beranda" class="nav-link">Beranda</a>
+        <a href="index.html#konten" id="catalog-menu" class="nav-link">Katalog</a>
+        <a href="vibe-grid.html" id="vibe-menu" class="nav-link">
+          <span class="live-dot" aria-hidden="true"></span>
+          Vibe Grid
+        </a>
+        <a href="creator-studio.html" id="creator-studio-menu" class="nav-link" hidden>Creator Studio</a>
+      </nav>
+
+      <div id="auth-actions" class="nav-actions"></div>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <div class="container auth-wrapper">
+      <section class="auth-card" aria-labelledby="register-title">
+        <h1 id="register-title" class="auth-card__title">Buat Akun FlipPlay</h1>
+        <p class="auth-card__subtitle">Akun baru otomatis mendapat role <strong>user</strong> untuk mengelola koleksi pribadi.</p>
+
+        <div id="register-banner" class="banner" hidden></div>
+
+        <form id="register-form" action="#" method="POST" novalidate>
+          <div class="field">
+            <label for="name">Nama lengkap <span class="required-mark" aria-hidden="true">*</span></label>
+            <input
+              type="text"
+              id="name"
+              name="name"
+              autocomplete="name"
+              enterkeyhint="next"
+              placeholder="Contoh: Budi Santoso"
+              required
+            >
+            <p id="error-name" class="field-error" hidden></p>
+          </div>
+
+          <div class="field">
+            <label for="email">Email <span class="required-mark" aria-hidden="true">*</span></label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              autocomplete="username"
+              spellcheck="false"
+              enterkeyhint="next"
+              placeholder="nama@flipplay.com"
+              required
+            >
+            <p id="error-email" class="field-error" hidden></p>
+          </div>
+
+          <div class="field">
+            <label for="password">Password <span class="required-mark" aria-hidden="true">*</span></label>
+            <div class="password-input-wrap">
+              <input
+                type="password"
+                id="password"
+                name="password"
+                autocomplete="new-password"
+                enterkeyhint="done"
+                minlength="8"
+                placeholder="Minimal 8 karakter"
+                required
+              >
+              <button
+                type="button"
+                class="btn btn--secondary btn--sm"
+                data-toggle-password="password"
+                aria-pressed="false"
+                aria-label="Tampilkan password"
+              >Tampilkan</button>
+            </div>
+            <span class="field-hint">Minimal 8 karakter.</span>
+            <p id="error-password" class="field-error" hidden></p>
+          </div>
+
+          <button type="submit" id="register-submit-btn" class="btn btn--primary btn--full">Daftar Akun</button>
+        </form>
+
+        <p class="auth-card__footer">
+          Sudah punya akun? <a href="login.html">Masuk di sini</a>
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <span>FlipPlay REST API + Vanilla JavaScript Frontend</span>
+      <span>Demo Modul 6 — Pemrograman Web</span>
+    </div>
+  </footer>
+
+  <script type="module" src="js/register.js"></script>
+</body>
+</html>

@@ -195,9 +195,9 @@ class Module5AuthRbacUploadTest extends TestCase
             ->assertJsonPath('data.file_url', $fileUrl1);
 
         // Index & Show di Creator Studio
-        $this->withToken($creatorToken)->getJson('/api/creator-studio/media')
+        $this->withToken($creatorToken)->getJson('/api/creator-studio/media?per_page=20')
             ->assertOk()
-            ->assertJsonCount(6, 'data');
+            ->assertJsonCount(13, 'data');
 
         $this->withToken($creatorToken)->getJson("/api/creator-studio/media/{$mediaId}")
             ->assertOk()

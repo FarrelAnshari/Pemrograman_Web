@@ -28,7 +28,17 @@ class MediaController extends Controller
             $query->where('type', $type);
         }
 
-        return MediaResource::collection($query->orderBy('id')->get());
+        $minRating = $request->query('min_rating');
+        if (is_numeric($minRating)) {
+            $query->where('rating', '>=', (float) $minRating);
+        }
+
+        $perPage = (int) $request->query('per_page', 8);
+        $perPage = max(1, min($perPage, 50));
+
+        return MediaResource::collection(
+            $query->orderBy('id')->paginate($perPage)->withQueryString()
+        );
     }
 
     public function store(StoreMediaRequest $request): JsonResponse
@@ -60,10 +70,7 @@ class MediaController extends Controller
         $data = $request->safe()->except(['thumbnail']);
 
         if ($request->hasFile('thumbnail')) {
-            if ($media->file_path && Storage::disk('public')->exists($media->file_path)) {
-                Storage::disk('public')->delete($media->file_path);
-            }
-
+            $this->deleteLocalFile($media->file_path);
             $data['file_path'] = $request->file('thumbnail')->store('media', 'public');
         }
 
@@ -75,9 +82,7 @@ class MediaController extends Controller
 
     public function destroy(Media $media): JsonResponse
     {
-        if ($media->file_path && Storage::disk('public')->exists($media->file_path)) {
-            Storage::disk('public')->delete($media->file_path);
-        }
+        $this->deleteLocalFile($media->file_path);
 
         $title = $media->title;
         $media->delete();
@@ -85,5 +90,20 @@ class MediaController extends Controller
         return response()->json([
             'message' => "Media '{$title}' berhasil dihapus dari katalog.",
         ]);
+    }
+
+    private function deleteLocalFile(?string $filePath): void
+    {
+        if (! $filePath) {
+            return;
+        }
+
+        if (str_starts_with($filePath, 'http://') || str_starts_with($filePath, 'https://')) {
+            return;
+        }
+
+        if (Storage::disk('public')->exists($filePath)) {
+            Storage::disk('public')->delete($filePath);
+        }
     }
 }

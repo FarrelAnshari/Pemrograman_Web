@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Creator Studio — FlipPlay</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container navbar">
+      <a href="index.html" class="brand">
+        <span class="brand__mark" aria-hidden="true">F</span>
+        <span>Flip<span class="brand__accent">Play</span></span>
+      </a>
+
+      <nav class="nav-links" aria-label="Navigasi utama">
+        <a href="index.html#beranda" class="nav-link">Beranda</a>
+        <a href="index.html#konten" id="catalog-menu" class="nav-link">Katalog</a>
+        <a href="vibe-grid.html" id="vibe-menu" class="nav-link">
+          <span class="live-dot" aria-hidden="true"></span>
+          Vibe Grid
+        </a>
+        <a href="creator-studio.html" id="creator-studio-menu" class="nav-link" hidden>Creator Studio</a>
+      </nav>
+
+      <div id="auth-actions" class="nav-actions"></div>
+    </div>
+  </header>
+
+  <div id="studio-guard-loading" class="page-main">
+    <div class="container">
+      <div class="status-box" role="status" aria-live="polite">
+        <span class="spinner" aria-hidden="true"></span>
+        <span>Memverifikasi akses Creator Studio...</span>
+      </div>
+    </div>
+  </div>
+
+  <main id="studio-app" class="page-main" hidden>
+    <div class="container">
+      <div class="studio-header">
+        <div>
+          <h1 class="studio-header__title">Creator Studio</h1>
+          <p class="studio-header__subtitle">
+            Kelola katalog media FlipPlay (anime &amp; manga) beserta cover/thumbnail dalam satu resource terpadu.
+          </p>
+        </div>
+        <button type="button" id="studio-check-session-btn" class="btn btn--secondary btn--sm">
+          Cek Sesi Aktif (/auth/me)
+        </button>
+      </div>
+
+      <div id="studio-banner" class="banner" hidden></div>
+
+      <section class="stats-grid" aria-label="Ringkasan katalog Creator Studio">
+        <div class="stat-card">
+          <p class="stat-card__label">Total Media</p>
+          <p id="stat-total" class="stat-card__value">—</p>
+        </div>
+        <div class="stat-card">
+          <p class="stat-card__label">Anime (Halaman Ini)</p>
+          <p id="stat-anime" class="stat-card__value">—</p>
+        </div>
+        <div class="stat-card">
+          <p class="stat-card__label">Manga (Halaman Ini)</p>
+          <p id="stat-manga" class="stat-card__value">—</p>
+        </div>
+        <div class="stat-card">
+          <p class="stat-card__label">Dengan Cover</p>
+          <p id="stat-covered" class="stat-card__value">—</p>
+        </div>
+      </section>
+
+      <div class="studio-layout">
+        <section class="studio-form-card" aria-labelledby="media-form-title">
+          <h2 id="media-form-title" class="studio-form-card__title">Tambah Media Baru</h2>
+          <p class="form-legend">Kolom bertanda <span class="required-mark" aria-hidden="true">*</span> wajib diisi. Kolom bertanda <span class="optional-tag">Opsional</span> boleh dikosongkan.</p>
+
+          <form id="media-form" action="#" method="POST" enctype="multipart/form-data" novalidate aria-labelledby="media-form-title">
+            <div class="form-row">
+              <div class="field">
+                <label for="code">Kode <span class="required-mark" aria-hidden="true">*</span></label>
+                <input type="text" id="code" name="code" placeholder="ANM-004" autocomplete="off" spellcheck="false" required>
+                <p id="error-code" class="field-error" hidden></p>
+              </div>
+
+              <div class="field">
+                <label for="type">Tipe <span class="required-mark" aria-hidden="true">*</span></label>
+                <select id="type" name="type" required>
+                  <option value="anime">Anime</option>
+                  <option value="manga">Manga</option>
+                </select>
+                <p id="error-type" class="field-error" hidden></p>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="title">Judul <span class="required-mark" aria-hidden="true">*</span></label>
+              <input type="text" id="title" name="title" placeholder="Contoh: Jujutsu Kaisen" required>
+              <p id="error-title" class="field-error" hidden></p>
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="genre">Genre <span class="required-mark" aria-hidden="true">*</span></label>
+                <input type="text" id="genre" name="genre" placeholder="Aksi, Fantasi" required>
+                <p id="error-genre" class="field-error" hidden></p>
+              </div>
+
+              <div class="field">
+                <label for="rating">Rating (0–10) <span class="required-mark" aria-hidden="true">*</span></label>
+                <input type="number" id="rating" name="rating" min="0" max="10" step="0.01" placeholder="8.75" required>
+                <p id="error-rating" class="field-error" hidden></p>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="synopsis">Sinopsis <span class="required-mark" aria-hidden="true">*</span></label>
+              <textarea id="synopsis" name="synopsis" placeholder="Ringkasan cerita media..." required></textarea>
+              <p id="error-synopsis" class="field-error" hidden></p>
+            </div>
+
+            <div class="checkbox-field">
+              <input type="checkbox" id="is_available" name="is_available" checked>
+              <label for="is_available">Tersedia di katalog publik</label>
+            </div>
+            <p id="error-is_available" class="field-error" hidden></p>
+
+            <fieldset id="anime-fields" class="form-fieldset">
+              <legend>Detail Anime</legend>
+              <div class="form-row">
+                <div class="field">
+                  <label for="total_episodes">Total Episode <span class="required-mark" aria-hidden="true">*</span></label>
+                  <input type="number" id="total_episodes" name="total_episodes" min="1" step="1" placeholder="12">
+                  <p id="error-total_episodes" class="field-error" hidden></p>
+                </div>
+
+                <div class="field">
+                  <label for="studio">Studio <span class="required-mark" aria-hidden="true">*</span></label>
+                  <input type="text" id="studio" name="studio" placeholder="MAPPA">
+                  <p id="error-studio" class="field-error" hidden></p>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="resolution">Resolusi <span class="optional-tag">Opsional</span></label>
+                <input type="text" id="resolution" name="resolution" placeholder="1080p Full HD">
+                <p id="error-resolution" class="field-error" hidden></p>
+              </div>
+
+              <div class="checkbox-field">
+                <input type="checkbox" id="has_sub_indo" name="has_sub_indo" checked>
+                <label for="has_sub_indo">Tersedia Subtitle Indonesia</label>
+              </div>
+              <p id="error-has_sub_indo" class="field-error" hidden></p>
+            </fieldset>
+
+            <fieldset id="manga-fields" class="form-fieldset" hidden>
+              <legend>Detail Manga</legend>
+              <div class="form-row">
+                <div class="field">
+                  <label for="total_chapters">Total Chapter <span class="required-mark" aria-hidden="true">*</span></label>
+                  <input type="number" id="total_chapters" name="total_chapters" min="1" step="1" placeholder="120">
+                  <p id="error-total_chapters" class="field-error" hidden></p>
+                </div>
+
+                <div class="field">
+                  <label for="author">Author <span class="required-mark" aria-hidden="true">*</span></label>
+                  <input type="text" id="author" name="author" placeholder="Eiichiro Oda">
+                  <p id="error-author" class="field-error" hidden></p>
+                </div>
+              </div>
+
+              <div class="checkbox-field">
+                <input type="checkbox" id="is_colored" name="is_colored">
+                <label for="is_colored">Full Color</label>
+              </div>
+              <p id="error-is_colored" class="field-error" hidden></p>
+
+              <div class="checkbox-field">
+                <input type="checkbox" id="is_completed" name="is_completed">
+                <label for="is_completed">Sudah Tamat</label>
+              </div>
+              <p id="error-is_completed" class="field-error" hidden></p>
+            </fieldset>
+
+            <div class="field">
+              <label for="thumbnail">Cover / Thumbnail <span class="optional-tag">Opsional</span></label>
+              <input type="file" id="thumbnail" name="thumbnail" accept="image/jpeg,image/png,image/webp">
+              <span class="field-hint">Format: JPG, JPEG, PNG, atau WEBP (maks. 10 MB). Opsional saat tambah &amp; edit.</span>
+              <p id="error-thumbnail" class="field-error" hidden></p>
+
+              <div id="thumbnail-preview" class="preview-box" hidden>
+                <img id="thumbnail-preview-img" src="" alt="Preview cover media">
+                <div id="thumbnail-preview-caption" class="preview-box__caption">Preview gambar</div>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" id="media-submit-btn" class="btn btn--primary">Simpan Media</button>
+              <button type="button" id="cancel-edit-btn" class="btn btn--secondary" hidden>Batal Edit</button>
+            </div>
+          </form>
+        </section>
+
+        <section aria-labelledby="studio-list-title">
+          <div class="studio-list-header">
+            <h2 id="studio-list-title" class="studio-list-header__title">Daftar Media</h2>
+            <button type="button" id="studio-refresh-btn" class="btn btn--ghost btn--sm">Muat Ulang</button>
+          </div>
+
+          <div id="studio-list-status" class="status-box" role="status" aria-live="polite" hidden></div>
+          <div id="studio-media-list" class="studio-list"></div>
+          <nav id="studio-pagination" class="pagination" aria-label="Pagination daftar media"></nav>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <span>FlipPlay REST API + Vanilla JavaScript Frontend</span>
+      <span>Demo Modul 6 — Pemrograman Web</span>
+    </div>
+  </footer>
+
+  <script type="module" src="js/creator-studio.js"></script>
+</body>
+</html>
